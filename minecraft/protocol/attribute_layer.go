@@ -26,7 +26,21 @@ const (
 	AttributeBoolOperationNor
 	AttributeBoolOperationXor
 	AttributeBoolOperationXnor
+
+	// attributeBoolOperationEnd follows the last operation. Add new ones above it.
+	attributeBoolOperationEnd
 )
+
+var attributeBoolOperations = NewStringEnum[int32]("bool attribute operation", 0, attributeBoolOperationEnd, []string{
+	AttributeBoolOperationOverride:   "override",
+	AttributeBoolOperationAlphaBlend: "alpha_blend",
+	AttributeBoolOperationAnd:        "and",
+	AttributeBoolOperationNand:       "nand",
+	AttributeBoolOperationOr:         "or",
+	AttributeBoolOperationNor:        "nor",
+	AttributeBoolOperationXor:        "xor",
+	AttributeBoolOperationXnor:       "xnor",
+})
 
 const (
 	AttributeFloatOperationOverride = iota
@@ -36,7 +50,20 @@ const (
 	AttributeFloatOperationMultiply
 	AttributeFloatOperationMinimum
 	AttributeFloatOperationMaximum
+
+	// attributeFloatOperationEnd follows the last operation. Add new ones above it.
+	attributeFloatOperationEnd
 )
+
+var attributeFloatOperations = NewStringEnum[int32]("float attribute operation", 0, attributeFloatOperationEnd, []string{
+	AttributeFloatOperationOverride:   "override",
+	AttributeFloatOperationAlphaBlend: "alpha_blend",
+	AttributeFloatOperationAdd:        "add",
+	AttributeFloatOperationSubtract:   "subtract",
+	AttributeFloatOperationMultiply:   "multiply",
+	AttributeFloatOperationMinimum:    "minimum",
+	AttributeFloatOperationMaximum:    "maximum",
+})
 
 const (
 	AttributeColourOperationOverride = iota
@@ -44,7 +71,18 @@ const (
 	AttributeColourOperationAdd
 	AttributeColourOperationSubtract
 	AttributeColourOperationMultiply
+
+	// attributeColourOperationEnd follows the last operation. Add new ones above it.
+	attributeColourOperationEnd
 )
+
+var attributeColourOperations = NewStringEnum[int32]("colour attribute operation", 0, attributeColourOperationEnd, []string{
+	AttributeColourOperationOverride:   "override",
+	AttributeColourOperationAlphaBlend: "alpha_blend",
+	AttributeColourOperationAdd:        "add",
+	AttributeColourOperationSubtract:   "subtract",
+	AttributeColourOperationMultiply:   "multiply",
+})
 
 // AttributeData represents a polymorphic attribute value.
 type AttributeData struct {
@@ -74,151 +112,17 @@ func (x *AttributeData) Marshal(r IO) {
 	switch x.Type {
 	case AttributeDataTypeBool:
 		r.Bool(&x.BoolValue)
-		boolOperation := attributeBoolOperationToString(x.BoolOperation)
-		r.String(&boolOperation)
-		attributeBoolOperationFromString(r, &x.BoolOperation, boolOperation)
+		attributeBoolOperations.Marshal(r, &x.BoolOperation)
 	case AttributeDataTypeFloat:
 		r.Float32(&x.FloatValue)
-		floatOperation := attributeFloatOperationToString(x.FloatOperation)
-		r.String(&floatOperation)
-		attributeFloatOperationFromString(r, &x.FloatOperation, floatOperation)
+		attributeFloatOperations.Marshal(r, &x.FloatOperation)
 		OptionalFunc(r, &x.FloatConstraintMin, r.Float32)
 		OptionalFunc(r, &x.FloatConstraintMax, r.Float32)
 	case AttributeDataTypeColour:
 		r.Int32RGBA(&x.ColourValue)
-		colourOperation := attributeColourOperationToString(x.ColourOperation)
-		r.String(&colourOperation)
-		attributeColourOperationFromString(r, &x.ColourOperation, colourOperation)
+		attributeColourOperations.Marshal(r, &x.ColourOperation)
 	default:
 		r.UnknownEnumOption(x.Type, "attribute data type")
-	}
-}
-
-// attributeBoolOperationFromString looks up a boolean attribute operation from a string and writes the result to x.
-func attributeBoolOperationFromString(io IO, x *int32, s string) {
-	switch s {
-	case "override":
-		*x = AttributeBoolOperationOverride
-	case "alpha_blend":
-		*x = AttributeBoolOperationAlphaBlend
-	case "and":
-		*x = AttributeBoolOperationAnd
-	case "nand":
-		*x = AttributeBoolOperationNand
-	case "or":
-		*x = AttributeBoolOperationOr
-	case "nor":
-		*x = AttributeBoolOperationNor
-	case "xor":
-		*x = AttributeBoolOperationXor
-	case "xnor":
-		*x = AttributeBoolOperationXnor
-	default:
-		io.InvalidValue(s, "bool attribute operation", "unknown operation")
-	}
-}
-
-// attributeBoolOperationToString looks up a boolean attribute operation constant and returns the string representation.
-func attributeBoolOperationToString(x int32) string {
-	switch x {
-	case AttributeBoolOperationOverride:
-		return "override"
-	case AttributeBoolOperationAlphaBlend:
-		return "alpha_blend"
-	case AttributeBoolOperationAnd:
-		return "and"
-	case AttributeBoolOperationNand:
-		return "nand"
-	case AttributeBoolOperationOr:
-		return "or"
-	case AttributeBoolOperationNor:
-		return "nor"
-	case AttributeBoolOperationXor:
-		return "xor"
-	case AttributeBoolOperationXnor:
-		return "xnor"
-	default:
-		return "unknown"
-	}
-}
-
-// attributeFloatOperationFromString looks up a float attribute operation from a string and writes the result to x.
-func attributeFloatOperationFromString(io IO, x *int32, s string) {
-	switch s {
-	case "override":
-		*x = AttributeFloatOperationOverride
-	case "alpha_blend":
-		*x = AttributeFloatOperationAlphaBlend
-	case "add":
-		*x = AttributeFloatOperationAdd
-	case "subtract":
-		*x = AttributeFloatOperationSubtract
-	case "multiply":
-		*x = AttributeFloatOperationMultiply
-	case "minimum":
-		*x = AttributeFloatOperationMinimum
-	case "maximum":
-		*x = AttributeFloatOperationMaximum
-	default:
-		io.InvalidValue(s, "float attribute operation", "unknown operation")
-	}
-}
-
-// attributeFloatOperationToString looks up a float attribute operation constant and returns the string representation.
-func attributeFloatOperationToString(x int32) string {
-	switch x {
-	case AttributeFloatOperationOverride:
-		return "override"
-	case AttributeFloatOperationAlphaBlend:
-		return "alpha_blend"
-	case AttributeFloatOperationAdd:
-		return "add"
-	case AttributeFloatOperationSubtract:
-		return "subtract"
-	case AttributeFloatOperationMultiply:
-		return "multiply"
-	case AttributeFloatOperationMinimum:
-		return "minimum"
-	case AttributeFloatOperationMaximum:
-		return "maximum"
-	default:
-		return "unknown"
-	}
-}
-
-// attributeColourOperationFromString looks up a colour attribute operation from a string and writes the result to x.
-func attributeColourOperationFromString(io IO, x *int32, s string) {
-	switch s {
-	case "override":
-		*x = AttributeColourOperationOverride
-	case "alpha_blend":
-		*x = AttributeColourOperationAlphaBlend
-	case "add":
-		*x = AttributeColourOperationAdd
-	case "subtract":
-		*x = AttributeColourOperationSubtract
-	case "multiply":
-		*x = AttributeColourOperationMultiply
-	default:
-		io.InvalidValue(s, "colour attribute operation", "unknown operation")
-	}
-}
-
-// attributeColourOperationToString looks up a colour attribute operation constant and returns the string representation.
-func attributeColourOperationToString(x int32) string {
-	switch x {
-	case AttributeColourOperationOverride:
-		return "override"
-	case AttributeColourOperationAlphaBlend:
-		return "alpha_blend"
-	case AttributeColourOperationAdd:
-		return "add"
-	case AttributeColourOperationSubtract:
-		return "subtract"
-	case AttributeColourOperationMultiply:
-		return "multiply"
-	default:
-		return "unknown"
 	}
 }
 

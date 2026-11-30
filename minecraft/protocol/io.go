@@ -1,7 +1,11 @@
 package protocol
 
 import (
+	"fmt"
 	"image/color"
+	"slices"
+	"strconv"
+	"strings"
 
 	"github.com/go-gl/mathgl/mgl32"
 	"github.com/google/uuid"
@@ -205,6 +209,63 @@ func OptionalFunc[T any](r IO, x *Optional[T], f func(*T)) any {
 		f(&x.val)
 	}
 	return x
+}
+
+// StringEnum is an integer enum that is sent on the wire as the name of its value.
+type StringEnum[T constraints.Integer] struct {
+	enum   string
+	names  []string
+	values map[string]T
+}
+
+// NewStringEnum returns a StringEnum in which names[v] is the name of value v, for the values from first up to end.
+// It panics unless each of those values has a name of its own that is not a number.
+func NewStringEnum[T constraints.Integer](enum string, first, end T, names []string) StringEnum[T] {
+	if uint64(len(names)) != uint64(end) || uint64(first) >= uint64(end) {
+		panic(fmt.Sprintf("protocol: %v has values [%v, %v) but %v names", enum, first, end, len(names)))
+	}
+	e := StringEnum[T]{enum: enum, names: slices.Clone(names), values: make(map[string]T, len(names))}
+	for v, name := range e.names {
+		_, dup := e.values[name]
+		switch {
+		case uint64(v) < uint64(first):
+			if name != "" {
+				panic(fmt.Sprintf("protocol: %v value %v is before the first value but has a name", enum, v))
+			}
+		case name == "":
+			panic(fmt.Sprintf("protocol: %v value %v has no name", enum, v))
+		case strings.Trim(name, "-0123456789") == "":
+			panic(fmt.Sprintf("protocol: %v value %v has the number %q as its name", enum, v, name))
+		case dup:
+			panic(fmt.Sprintf("protocol: %v name %q is used twice", enum, name))
+		default:
+			e.values[name] = T(v)
+		}
+	}
+	return e
+}
+
+// Marshal reads/writes x as its name. Writing a value without a name fails like reading an unknown name.
+func (e StringEnum[T]) Marshal(r IO, x *T) {
+	var name string
+	if i := uint64(*x); i < uint64(len(e.names)) {
+		name = e.names[i]
+	}
+	// Names are never numbers, so an unnamed value fails and the error shows it.
+	if name == "" && *x < 0 {
+		name = strconv.FormatInt(int64(*x), 10)
+	} else if name == "" {
+		name = strconv.FormatUint(uint64(*x), 10)
+	}
+	r.String(&name)
+	v, ok := e.values[name]
+	if !ok {
+		r.InvalidValue(name, e.enum, "unknown name")
+		return
+	}
+	if *x != v { // Writing leaves x untouched, so a packet can be written from several goroutines.
+		*x = v
+	}
 }
 
 // OptionalMarshaler reads/writes an Optional assuming *T implements Marshaler.
