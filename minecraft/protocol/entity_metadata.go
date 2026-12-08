@@ -288,7 +288,9 @@ const (
 	EntityDataFlagUsesUniformAirDrag
 	EntityDataFlagNameplateDepthTested
 	EntityDataFlagNotPickableFromInside
-	// Two trailing actor flags without published names.
+	// Two actor flags were added in 1.26.70 (including hidden armour, ADO:1680873), bringing the
+	// ClientMovementPredictionSync bitset length to 133. Their exact names/ordering are not published in the
+	// protocol schemas.
 	_
 	_
 	EntityDataFlagCount
