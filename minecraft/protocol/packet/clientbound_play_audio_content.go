@@ -12,7 +12,7 @@ type ClientboundPlayAudioContent struct {
 	// PlaybackContent is a compact JWT holding the signed content used to play back the audio.
 	PlaybackContent string
 	// PlaybackType is the type of playback. It is one of the protocol.AudioContentPlaybackType constants.
-	PlaybackType string
+	PlaybackType uint8
 	// Sound holds the options used to play the sound, such as its position, volume and pitch.
 	Sound PlaySound
 }
@@ -25,6 +25,6 @@ func (*ClientboundPlayAudioContent) ID() uint32 {
 func (pk *ClientboundPlayAudioContent) Marshal(io protocol.IO) {
 	io.String(&pk.SharedMetadata)
 	io.String(&pk.PlaybackContent)
-	io.String(&pk.PlaybackType)
+	protocol.AudioContentPlaybackType(io, &pk.PlaybackType)
 	pk.Sound.Marshal(io)
 }
