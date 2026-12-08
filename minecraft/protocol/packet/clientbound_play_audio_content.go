@@ -11,7 +11,7 @@ type ClientboundPlayAudioContent struct {
 	SharedMetadata string
 	// PlaybackContent is a compact JWT holding the signed content used to play back the audio.
 	PlaybackContent string
-	// PlaybackType is the type of playback. It is one of the protocol.AudioContentPlaybackType* constants.
+	// PlaybackType is the type of playback. It is one of the protocol.AudioContentPlaybackType constants.
 	PlaybackType uint8
 	// Sound holds the options used to play the sound, such as its position, volume and pitch.
 	Sound PlaySound

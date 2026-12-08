@@ -15,7 +15,7 @@ var audioContentPlaybackTypes = NewStringEnum[uint8]("audio content playback typ
 	AudioContentPlaybackTypeConcurrentMusic: "concurrentmusic",
 })
 
-// AudioContentPlaybackType encodes/decodes an AudioContentPlaybackType* constant as its wire name.
+// AudioContentPlaybackType encodes/decodes an AudioContentPlaybackType constant as its wire name.
 func AudioContentPlaybackType(r IO, x *uint8) {
 	audioContentPlaybackTypes.Marshal(r, x)
 }
@@ -58,14 +58,14 @@ var musicPlaybackStates = NewStringEnum[uint8]("music playback state", 0, musicP
 	MusicPlaybackStatePending:  "pending",
 })
 
-// MusicPlaybackState encodes/decodes a MusicPlaybackState* constant as its wire name.
+// MusicPlaybackState encodes/decodes a MusicPlaybackState constant as its wire name.
 func MusicPlaybackState(r IO, x *uint8) {
 	musicPlaybackStates.Marshal(r, x)
 }
 
 // MusicPlaybackFailureEntry describes a music disc that could not be played.
 type MusicPlaybackFailureEntry struct {
-	// State is the playback state of the disc. It is one of the MusicPlaybackState* constants.
+	// State is the playback state of the disc. It is one of the MusicPlaybackState constants.
 	State uint8
 	// Description is the description of the song that failed to play.
 	Description string
