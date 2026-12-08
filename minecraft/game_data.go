@@ -131,4 +131,7 @@ type GameData struct {
 	// Dimensions is a list of dimension definitions sent by the DimensionData packet. This can include overriding
 	// the height of vanilla dimensions or registering new dimensions.
 	Dimensions []protocol.DimensionDefinition
+	// VoxelShapes holds the voxel shape definitions and name-to-ID mappings sent in the VoxelShapes packet
+	// before StartGame.
+	VoxelShapes protocol.VoxelShapes
 }

@@ -776,6 +776,8 @@ func (conn *Conn) handlePacket(pk packet.Packet) error {
 		return conn.handleChunkRadiusUpdated(pk)
 	case *packet.DimensionData:
 		return conn.handleDimensionData(pk)
+	case *packet.VoxelShapes:
+		return conn.handleVoxelShapes(pk)
 	}
 	return nil
 }
@@ -1086,7 +1088,7 @@ func (conn *Conn) handleResourcePackStack(pk *packet.ResourcePackStack) error {
 			return fmt.Errorf("texture pack (UUID=%v, version=%v) not downloaded", pack.UUID, pack.Version)
 		}
 	}
-	conn.expect(packet.IDDimensionData, packet.IDStartGame)
+	conn.expect(packet.IDDimensionData, packet.IDVoxelShapes, packet.IDStartGame)
 	_ = conn.WritePacket(&packet.ResourcePackClientResponse{Response: packet.PackResponseCompleted})
 	return nil
 }
@@ -1183,7 +1185,11 @@ func (conn *Conn) startGame() {
 			"structure_sets": make([]map[string]any, 0),
 		},
 	})
-	_ = conn.WritePacket(voxelShapes())
+	_ = conn.WritePacket(&packet.VoxelShapes{
+		Shapes:           data.VoxelShapes.Shapes,
+		NameMap:          data.VoxelShapes.NameMap,
+		CustomShapeCount: data.VoxelShapes.CustomShapeCount,
+	})
 	_ = conn.WritePacket(&packet.StartGame{
 		Difficulty:                   data.Difficulty,
 		EntityUniqueID:               data.EntityUniqueID,
@@ -1418,6 +1424,15 @@ func (conn *Conn) handleDimensionData(pk *packet.DimensionData) error {
 	return nil
 }
 
+func (conn *Conn) handleVoxelShapes(pk *packet.VoxelShapes) error {
+	conn.gameData.VoxelShapes = protocol.VoxelShapes{
+		Shapes:           pk.Shapes,
+		NameMap:          pk.NameMap,
+		CustomShapeCount: pk.CustomShapeCount,
+	}
+	return nil
+}
+
 // handleStartGame handles an incoming StartGame packet. It is the signal that the player has been added to a
 // world, and it obtains most of its dedicated properties.
 func (conn *Conn) handleStartGame(pk *packet.StartGame) error {
@@ -1459,6 +1474,7 @@ func (conn *Conn) handleStartGame(pk *packet.StartGame) error {
 		UseBlockNetworkIDHashes:      pk.UseBlockNetworkIDHashes,
 		PropertyData:                 pk.PropertyData,
 		Dimensions:                   conn.gameData.Dimensions,
+		VoxelShapes:                  conn.gameData.VoxelShapes,
 	}
 	conn.expect(packet.IDItemRegistry)
 	return nil

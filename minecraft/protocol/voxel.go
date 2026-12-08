@@ -53,3 +53,13 @@ func (x *VoxelShape) Marshal(r IO) {
 	FuncSlice(r, &x.YCoordinates, r.Float32)
 	FuncSlice(r, &x.ZCoordinates, r.Float32)
 }
+
+// VoxelShapes holds voxel shape definitions and name-to-ID mappings used by block geometry.
+type VoxelShapes struct {
+	// Shapes is a list of voxel shapes.
+	Shapes []VoxelShape
+	// NameMap is a list of name-to-ID mappings for the voxel shapes.
+	NameMap []VoxelShapeNameEntry
+	// CustomShapeCount is the number of custom shapes.
+	CustomShapeCount uint16
+}
