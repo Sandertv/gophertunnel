@@ -812,6 +812,7 @@ func (conn *Conn) handleRequestNetworkSettings(pk *packet.RequestNetworkSettings
 	if err := conn.WritePacket(&packet.NetworkSettings{
 		CompressionThreshold: uint16(conn.compressionThreshold),
 		CompressionAlgorithm: conn.compression.EncodeCompression(),
+		SCTPRecoveryProfile:  packet.SCTPRecoveryProfileFast,
 	}); err != nil {
 		return fmt.Errorf("send NetworkSettings: %w", err)
 	}
