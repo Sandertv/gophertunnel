@@ -1,10 +1,24 @@
 package protocol
 
 const (
-	AudioContentPlaybackTypeMusic           = "music"
-	AudioContentPlaybackTypeSound           = "sound"
-	AudioContentPlaybackTypeConcurrentMusic = "concurrentmusic"
+	AudioContentPlaybackTypeMusic = iota
+	AudioContentPlaybackTypeSound
+	AudioContentPlaybackTypeConcurrentMusic
+
+	// audioContentPlaybackTypeEnd follows the last playback type. Add new ones above it.
+	audioContentPlaybackTypeEnd
 )
+
+var audioContentPlaybackTypes = NewStringEnum[uint8]("audio content playback type", 0, audioContentPlaybackTypeEnd, []string{
+	AudioContentPlaybackTypeMusic:           "music",
+	AudioContentPlaybackTypeSound:           "sound",
+	AudioContentPlaybackTypeConcurrentMusic: "concurrentmusic",
+})
+
+// AudioContentPlaybackType encodes/decodes an AudioContentPlaybackType* constant as its wire name.
+func AudioContentPlaybackType(r IO, x *uint8) {
+	audioContentPlaybackTypes.Marshal(r, x)
+}
 
 // AudioContentRegistrationEntry is an entry sent by the client in the ServerboundRegisterAudioContent packet
 // to register service signed audio content for the session.
@@ -44,14 +58,14 @@ var musicPlaybackStates = NewStringEnum[uint8]("music playback state", 0, musicP
 	MusicPlaybackStatePending:  "pending",
 })
 
-// MusicPlaybackState encodes/decodes a MusicPlaybackState constant as its wire name.
+// MusicPlaybackState encodes/decodes a MusicPlaybackState* constant as its wire name.
 func MusicPlaybackState(r IO, x *uint8) {
 	musicPlaybackStates.Marshal(r, x)
 }
 
 // MusicPlaybackFailureEntry describes a music disc that could not be played.
 type MusicPlaybackFailureEntry struct {
-	// State is the playback state of the disc. It is one of the MusicPlaybackState constants.
+	// State is the playback state of the disc. It is one of the MusicPlaybackState* constants.
 	State uint8
 	// Description is the description of the song that failed to play.
 	Description string

@@ -4,7 +4,7 @@ package protocol
 type SignedChat struct {
 	// KeyID identifies which published Chat Service key signed the message. It is empty when unsigned.
 	KeyID string
-	// SenderID is the identity the Chat Service signed against. It is empty when unsigned.
+	// SenderID identifies the sender of the message. It is still set when the message is unsigned.
 	SenderID string
 	// MessageID is the client generated ID of the message. It is empty when unsigned.
 	MessageID string

@@ -10,7 +10,7 @@ import (
 type ClientboundOnlineMusicPlaybackResponse struct {
 	// RequestID is the ID of the request that this packet is responding to.
 	RequestID uint32
-	// State is the playback state of the music track. It is one of the protocol.MusicPlaybackState constants.
+	// State is the playback state of the music track. It is one of the protocol.MusicPlaybackState* constants.
 	State uint8
 	// SharedMetadata is a compact JWT holding signed metadata shared between the client and server.
 	SharedMetadata string

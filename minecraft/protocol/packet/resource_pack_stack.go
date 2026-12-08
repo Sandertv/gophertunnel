@@ -5,9 +5,9 @@ import (
 )
 
 const (
-	EditorPackTypeNone = 0
-	EditorPackTypeCore = 1 << (iota - 1)
-	EditorPackTypeAnnotation
+	EditorPackTypeNone       = 0x0
+	EditorPackTypeCore       = 0x1
+	EditorPackTypeAnnotation = 0x2
 )
 
 // ResourcePackStack is sent by the server to send the order in which resource packs and behaviour packs
