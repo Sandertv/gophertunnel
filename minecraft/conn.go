@@ -1218,6 +1218,7 @@ func (conn *Conn) startGame() {
 		MultiPlayerCorrelationID:     uuid.Must(uuid.NewRandom()).String(),
 		CommandsEnabled:              true,
 		WorldName:                    data.WorldName,
+		LevelID:                      data.LevelID,
 		LANBroadcastEnabled:          true,
 		PlayerMovementSettings:       data.PlayerMovementSettings,
 		WorldGameMode:                data.WorldGameMode,
@@ -1234,6 +1235,11 @@ func (conn *Conn) startGame() {
 		GameVersion:                  protocol.CurrentVersion,
 		UseBlockNetworkIDHashes:      data.UseBlockNetworkIDHashes,
 		PropertyData:                 data.PropertyData,
+		ServerJoinInformation: protocol.Option(protocol.ServerJoinInformation{
+			ManagedChatJoinInfo: protocol.Option(protocol.ManagedChatJoinInfo{
+				Enabled: data.ManagedChatEnabled,
+			}),
+		}),
 	})
 	_ = conn.WritePacket(&packet.ItemRegistry{Items: data.Items})
 	_ = conn.Flush()
@@ -1444,6 +1450,7 @@ func (conn *Conn) handleStartGame(pk *packet.StartGame) error {
 		EntityRuntimeID:              pk.EntityRuntimeID,
 		PlayerGameMode:               pk.PlayerGameMode,
 		BaseGameVersion:              pk.BaseGameVersion,
+		LevelID:                      pk.LevelID,
 		PlayerPosition:               pk.PlayerPosition,
 		Pitch:                        pk.Pitch,
 		Yaw:                          pk.Yaw,
@@ -1475,6 +1482,11 @@ func (conn *Conn) handleStartGame(pk *packet.StartGame) error {
 		PropertyData:                 pk.PropertyData,
 		Dimensions:                   conn.gameData.Dimensions,
 		VoxelShapes:                  conn.gameData.VoxelShapes,
+	}
+	if joinInfo, ok := pk.ServerJoinInformation.Value(); ok {
+		if managedChatInfo, ok := joinInfo.ManagedChatJoinInfo.Value(); ok {
+			conn.gameData.ManagedChatEnabled = managedChatInfo.Enabled
+		}
 	}
 	conn.expect(packet.IDItemRegistry)
 	return nil
