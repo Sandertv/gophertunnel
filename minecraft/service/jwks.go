@@ -69,7 +69,7 @@ func newRefreshingKeySet(ctx context.Context, env *AuthorizationEnvironment, jwk
 
 // VerifySignature verifies a JWT signature using cached keys, optionally refreshing on mismatch.
 func (r *refreshingKeySet) VerifySignature(ctx context.Context, jwt string) ([]byte, error) {
-	jws, err := jose.ParseSigned(jwt, r.sigAlgs)
+	jws, err := jose.ParseSignedCompact(jwt, r.sigAlgs)
 	if err != nil {
 		return nil, fmt.Errorf("minecraft/service: malformed jwt: %w", err)
 	}
