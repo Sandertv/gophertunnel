@@ -8,10 +8,9 @@ import (
 // ResourcePacksInfo is sent by the server to inform the client on what resource packs the server has. It
 // sends a list of the resource packs it has and basic information on them like the version and description.
 type ResourcePacksInfo struct {
-	// TexturePackRequired specifies if the client must accept the texture packs the server has in order to
-	// join the server. If set to true, the client gets the option to either download the resource packs and
-	// join, or quit entirely. Behaviour packs never have to be downloaded.
-	TexturePackRequired bool
+	// ResourcePackRequired specifies if the client must download and apply the server's resource packs to
+	// join. If false, the client may join without them.
+	ResourcePackRequired bool
 	// HasAddons specifies if any of the resource packs contain addons in them. If set to true, only clients
 	// that support addons will be able to download them.
 	HasAddons bool
@@ -40,7 +39,7 @@ func (*ResourcePacksInfo) ID() uint32 {
 }
 
 func (pk *ResourcePacksInfo) Marshal(io protocol.IO) {
-	io.Bool(&pk.TexturePackRequired)
+	io.Bool(&pk.ResourcePackRequired)
 	io.Bool(&pk.HasAddons)
 	io.Bool(&pk.HasScripts)
 	io.Bool(&pk.ForceDisableVibrantVisuals)
