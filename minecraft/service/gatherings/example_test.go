@@ -54,6 +54,9 @@ func ExampleClient() {
 	if err != nil {
 		panic(fmt.Sprintf("error joining experience: %s", err))
 	}
+	if address.NetworkProtocol != gatherings.NetworkProtocolNetherNet {
+		panic(fmt.Sprintf("unsupported experience network protocol: %s", address.NetworkProtocol))
+	}
 
 	conn, err := minecraft.Dialer{
 		XBLClient:     xbl,
