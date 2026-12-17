@@ -58,7 +58,7 @@ func ExampleClient() {
 	conn, err := minecraft.Dialer{
 		XBLClient:     xbl,
 		PlayFabClient: pf,
-	}.DialTimeout("raknet", address.String(), time.Minute*5)
+	}.DialTimeout("nethernet", "https://"+address.String(), time.Minute*5)
 	if err != nil {
 		panic(fmt.Sprintf("error connecting to experience: %s", err))
 	}

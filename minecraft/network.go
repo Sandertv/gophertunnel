@@ -7,7 +7,7 @@ import (
 	"net"
 )
 
-// Network represents an implementation of a supported network layers, such as RakNet.
+// Network represents an implementation of a supported network layer, such as NetherNet.
 type Network interface {
 	// DialContext attempts to dial a connection to the address passed. The address may be either an IP address or a
 	// hostname, combined with a port that is separated with ':'.

@@ -16,7 +16,7 @@ func ExampleListen() {
 
 	// Listen on the address with port 19132.
 	address := ":19132"
-	listener, err := cfg.Listen("raknet", address)
+	listener, err := cfg.Listen("nethernet", address)
 	if err != nil {
 		panic(err)
 	}

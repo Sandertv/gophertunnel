@@ -25,9 +25,10 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
+	defer p.Close()
 	listener, err := minecraft.ListenConfig{
 		StatusProvider: p,
-	}.Listen("raknet", config.Connection.LocalAddress)
+	}.Listen("nethernet", config.Connection.LocalAddress)
 	if err != nil {
 		panic(err)
 	}
@@ -46,7 +47,7 @@ func handleConn(conn *minecraft.Conn, listener *minecraft.Listener, config confi
 	serverConn, err := minecraft.Dialer{
 		TokenSource: src,
 		ClientData:  conn.ClientData(),
-	}.Dial("raknet", config.Connection.RemoteAddress)
+	}.Dial("nethernet", config.Connection.RemoteAddress)
 	if err != nil {
 		panic(err)
 	}
