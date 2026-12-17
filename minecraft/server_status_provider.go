@@ -78,7 +78,6 @@ type ForeignStatusProvider struct {
 	mu     sync.Mutex
 	status ServerStatus
 
-	ctx    context.Context
 	cancel context.CancelFunc
 }
 
@@ -90,17 +89,17 @@ func NewForeignStatusProvider(addr string) (*ForeignStatusProvider, error) {
 	if err != nil {
 		return nil, err
 	}
-	if (u.Scheme != "https" && u.Scheme != "http") || u.Hostname() == "" || u.Port() == "" || u.Path != "" {
+	port, err := strconv.ParseUint(u.Port(), 10, 16)
+	if (u.Scheme != "https" && u.Scheme != "http") || u.Hostname() == "" || err != nil || port == 0 || u.Path != "" {
 		return nil, fmt.Errorf("address must be an HTTP/HTTPS URL with port: %s", addr)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	f := &ForeignStatusProvider{
 		addr:   addr,
 		client: endpoint.NewClient(),
-		ctx:    ctx,
 		cancel: cancel,
 	}
-	go f.update()
+	go f.update(ctx)
 	return f, nil
 }
 
@@ -118,23 +117,23 @@ func (f *ForeignStatusProvider) Close() error {
 }
 
 // update updates the status every second and cancels when Close is called.
-func (f *ForeignStatusProvider) update() {
-	f.poll()
+func (f *ForeignStatusProvider) update(ctx context.Context) {
+	f.poll(ctx)
 	ticker := time.NewTicker(time.Second)
 	defer ticker.Stop()
 	for {
 		select {
 		case <-ticker.C:
-			f.poll()
-		case <-f.ctx.Done():
+			f.poll(ctx)
+		case <-ctx.Done():
 			return
 		}
 	}
 }
 
 // poll fetches the latest status from the remote NetherNet endpoint.
-func (f *ForeignStatusProvider) poll() {
-	ctx, cancel := context.WithTimeout(f.ctx, time.Second*5)
+func (f *ForeignStatusProvider) poll(ctx context.Context) {
+	ctx, cancel := context.WithTimeout(ctx, time.Second*5)
 	defer cancel()
 	status, err := f.client.Status(ctx, f.addr)
 	if err != nil {

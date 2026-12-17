@@ -15,17 +15,18 @@ import (
 // The following program implements a proxy that forwards players from one local address to a remote address.
 func main() {
 	config := readConfig()
+	p, err := minecraft.NewForeignStatusProvider(config.Connection.RemoteAddress)
+	if err != nil {
+		panic(err)
+	}
+	defer p.Close()
+
 	token, err := auth.RequestLiveToken()
 	if err != nil {
 		panic(err)
 	}
 	src := auth.RefreshTokenSource(token)
 
-	p, err := minecraft.NewForeignStatusProvider(config.Connection.RemoteAddress)
-	if err != nil {
-		panic(err)
-	}
-	defer p.Close()
 	listener, err := minecraft.ListenConfig{
 		StatusProvider: p,
 	}.Listen("nethernet", config.Connection.LocalAddress)

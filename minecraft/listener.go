@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/netip"
 	"slices"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -415,10 +416,10 @@ func (listener *Listener) updatePongData() {
 		port = a.AddrPort().Port()
 	}
 	// The field after the game mode is a separate flag: clients drop pongs of ten or more fields unless it
-	// is exactly 1.
+	// is exactly 1. Semicolons are replaced with spaces so free-text names cannot shift the ';'-delimited fields.
 	listener.listener.PongData([]byte(fmt.Sprintf("MCPE;%v;%v;%v;%v;%v;%v;%v;%v;%v;%v;%v;%v;%v;",
-		s.ServerName, protocol.CurrentProtocol, protocol.CurrentVersion, s.PlayerCount, s.MaxPlayers,
-		listener.listener.ID(), s.ServerSubName, gameTypeName(s.GameType), 1, port, port, 0, 0,
+		strings.ReplaceAll(s.ServerName, ";", " "), protocol.CurrentProtocol, protocol.CurrentVersion, s.PlayerCount, s.MaxPlayers,
+		listener.listener.ID(), strings.ReplaceAll(s.ServerSubName, ";", " "), gameTypeName(s.GameType), 1, port, port, 0, 0,
 	)))
 }
 

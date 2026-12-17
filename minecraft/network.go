@@ -9,8 +9,8 @@ import (
 
 // Network represents an implementation of a supported network layer, such as NetherNet.
 type Network interface {
-	// DialContext attempts to dial a connection to the address passed. The address may be either an IP address or a
-	// hostname, combined with a port that is separated with ':'.
+	// DialContext attempts to dial a connection to the address passed. The address format depends on the
+	// Network implementation (for example, an HTTP/HTTPS signaling URL with a port for NetherNet).
 	// DialContext will use the deadline (ctx.Deadline) of the context.Context passed for the maximum amount of time that
 	// the dialing can take. DialContext will terminate as soon as possible when the context.Context is closed.
 	//
@@ -19,9 +19,8 @@ type Network interface {
 	DialContext(ctx context.Context, address string) (net.Conn, error)
 	// PingContext sends a ping to an address and returns the response obtained. If successful, a non-nil response byte
 	// slice containing the data is returned. If the ping failed, an error is returned describing the failure.
-	// Note that the packet sent to the server may be lost due to the nature of UDP. If this is the case, PingContext
-	// could last indefinitely, hence a timeout should always be attached to the context passed.
-	// PingContext cancels as soon as the deadline expires.
+	// A timeout should always be attached to the context passed so that PingContext cannot block indefinitely;
+	// PingContext cancels as soon as the context is done.
 	PingContext(ctx context.Context, address string) (response []byte, err error)
 	// Listen listens on the address passed and returns a listener that may be used to accept connections. If not
 	// successful, an error is returned.
