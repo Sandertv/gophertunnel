@@ -2,8 +2,8 @@ github.com/coder/websocket v1.8.14 h1:9L0p0iKiNOibykf283eHkKUHHrpG7f65OE3BhhO7v9
 github.com/coder/websocket v1.8.14/go.mod h1:NX3SzP+inril6yawo5CQXx8+fk145lPDC6pumgx0mVg=
 github.com/coreos/go-oidc/v3 v3.17.0 h1:hWBGaQfbi0iVviX4ibC7bk8OKT5qNr4klBaCHVNvehc=
 github.com/coreos/go-oidc/v3 v3.17.0/go.mod h1:wqPbKFrVnE90vty060SB40FCJ8fTHTxSwyXJqZH+sI8=
-github.com/df-mc/go-nethernet v1.0.28-0.20261213210855-140327f78d50 h1:K3RpNAoLmsfxiJgjcNgvk8M8N3A1lg9fkr/6xaY6rfg=
-github.com/df-mc/go-nethernet v1.0.28-0.20261213210855-140327f78d50/go.mod h1:iW7IVW8gGbhmcCIB+nuP7VfmkeZz0uitmOTo4FIaJUE=
+github.com/df-mc/go-nethernet v1.0.28 h1:ZoQkSxN8wAYYCTeLL+dRQ05WmLqywBTLh5qNdh85nM4=
+github.com/df-mc/go-nethernet v1.0.28/go.mod h1:iW7IVW8gGbhmcCIB+nuP7VfmkeZz0uitmOTo4FIaJUE=
 github.com/df-mc/go-playfab/v2 v2.0.2 h1:JqOsrpe0nt6Ni4V2JrdmOAhbBgTm7LBw1ppGXlmknhs=
 github.com/df-mc/go-playfab/v2 v2.0.2/go.mod h1:CS3FV3tJlohvGQiX0IJiaYKOVNfy0p778B84oEVyxlw=
 github.com/df-mc/go-xsapi/v2 v2.0.3 h1:fQLw4k15OinFhagWjbSj0BwQXeDUmY8a1J8yquEod3w=
@@ -52,8 +52,6 @@ github.com/pion/turn/v6 v6.0.0-rc.1 h1:h6MBSt9+RFkrmsKY3aq/AmTAqe6OheRD3fnkY9/1N
 github.com/pion/turn/v6 v6.0.0-rc.1/go.mod h1:oKVEoXtXyNBaHhM7oy4ffU15GDWTg7A+l912W3W3TrM=
 github.com/pion/webrtc/v5 v5.0.0-rc.5 h1:V/hN5+h/jlvVqiSSgW9aeNiD2bt4WEvXUoaZvWxn0JQ=
 github.com/pion/webrtc/v5 v5.0.0-rc.5/go.mod h1:Oyilyfw25Pf4yTLERrCjBMHy1F38PNDvNQy9lKMcmEg=
-github.com/sandertv/go-raknet v1.15.2-0.20260705184311-0d1fd09e2cf6 h1:Oj7QsiwWTOLmCpOjjmW0Qwde4BE8F5+Kjz817qzICyk=
-github.com/sandertv/go-raknet v1.15.2-0.20260705184311-0d1fd09e2cf6/go.mod h1:/yysjwfCXm2+2OY8mBazLzcxJ3irnylKCyG3FLgUPVU=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 github.com/wlynxg/anet v0.0.5 h1:J3VJGi1gvo0JwZ/P1/Yc/8p63SoW98B5dHkYDmpgvvU=

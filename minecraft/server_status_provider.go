@@ -1,13 +1,16 @@
 package minecraft
 
 import (
+	"context"
+	"fmt"
 	"net"
+	"net/url"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
 
-	"github.com/sandertv/go-raknet"
+	"github.com/df-mc/go-nethernet/endpoint"
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
 )
 
@@ -70,24 +73,38 @@ func (l ListenerStatusProvider) ServerStatus(playerCount, maxPlayers int) Server
 // ForeignStatusProvider is a ServerStatusProvider that provides the status of a target server to the Listener
 // so that the MOTD, player count etc. is copied.
 type ForeignStatusProvider struct {
-	addr string
+	addr   string
+	client *endpoint.Client
 
 	mu     sync.Mutex
 	status ServerStatus
 
-	once   sync.Once
-	closed chan struct{}
+	cancel context.CancelFunc
 }
 
 // NewForeignStatusProvider creates a ForeignStatusProvider that uses the status of the server running at the
-// target address. An error is returned if the address is invalid.
+// target NetherNet HTTP/HTTPS endpoint address. An error is returned if the address is invalid.
 // Close must be called if the ForeignStatusProvider is discarded.
 func NewForeignStatusProvider(addr string) (*ForeignStatusProvider, error) {
-	if _, err := net.ResolveUDPAddr("udp", addr); err != nil {
+	u, err := url.Parse(addr)
+	if err != nil {
 		return nil, err
 	}
-	f := &ForeignStatusProvider{addr: addr, closed: make(chan struct{})}
-	go f.update()
+	host, portStr, err := net.SplitHostPort(u.Host)
+	if err != nil {
+		return nil, fmt.Errorf("address must be an HTTP/HTTPS URL with port: %s", addr)
+	}
+	port, err := strconv.ParseUint(portStr, 10, 16)
+	if (u.Scheme != "https" && u.Scheme != "http") || host == "" || err != nil || port == 0 || u.Path != "" {
+		return nil, fmt.Errorf("address must be an HTTP/HTTPS URL with port: %s", addr)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	f := &ForeignStatusProvider{
+		addr:   addr,
+		client: endpoint.NewClient(),
+		cancel: cancel,
+	}
+	go f.update(ctx)
 	return f, nil
 }
 
@@ -100,30 +117,42 @@ func (f *ForeignStatusProvider) ServerStatus(int, int) ServerStatus {
 
 // Close closes the ForeignStatusProvider and stops polling it. Close always returns nil.
 func (f *ForeignStatusProvider) Close() error {
-	f.once.Do(func() {
-		close(f.closed)
-	})
+	f.cancel()
 	return nil
 }
 
 // update updates the status every second and cancels when Close is called.
-func (f *ForeignStatusProvider) update() {
+func (f *ForeignStatusProvider) update(ctx context.Context) {
+	f.poll(ctx)
 	ticker := time.NewTicker(time.Second)
 	defer ticker.Stop()
 	for {
 		select {
 		case <-ticker.C:
-			data, err := raknet.Ping(f.addr)
-			if err != nil {
-				continue
-			}
-			f.mu.Lock()
-			f.status = ParsePongData(data)
-			f.mu.Unlock()
-		case <-f.closed:
+			f.poll(ctx)
+		case <-ctx.Done():
 			return
 		}
 	}
+}
+
+// poll fetches the latest status from the remote NetherNet endpoint.
+func (f *ForeignStatusProvider) poll(ctx context.Context) {
+	ctx, cancel := context.WithTimeout(ctx, time.Second*5)
+	defer cancel()
+	status, err := f.client.Status(ctx, f.addr)
+	if err != nil {
+		return
+	}
+	f.mu.Lock()
+	f.status = ServerStatus{
+		ServerName:    status.ServerName,
+		ServerSubName: status.LevelName,
+		PlayerCount:   status.PlayerCount,
+		MaxPlayers:    status.MaxPlayerCount,
+		GameType:      status.GameType,
+	}
+	f.mu.Unlock()
 }
 
 // ParsePongData parses the unconnected pong data passed into the relevant fields of a ServerStatus struct.

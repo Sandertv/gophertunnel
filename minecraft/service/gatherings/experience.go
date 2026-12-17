@@ -140,8 +140,7 @@ func (a Address) String() string {
 
 const (
 	// NetworkProtocolDefault indicates that clients should connect to
-	// the experience over RakNet, the current default protocol for
-	// Bedrock Edition.
+	// the experience over the legacy RakNet protocol.
 	NetworkProtocolDefault = "Default"
 	// NetworkProtocolNetherNet indicates that clients should connect to
 	// the experience over NetherNet using HTTP signaling. It is typically

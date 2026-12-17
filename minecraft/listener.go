@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/netip"
 	"slices"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -192,7 +193,7 @@ func (g *ListenerGroup) remove() {
 	g.playerCount.Add(-1)
 }
 
-// Listen announces on the local network address. The network is typically "raknet".
+// Listen announces on the local network address. The network is typically "nethernet".
 // If the host in the address parameter is empty or a literal unspecified IP address, Listen listens on all
 // available unicast and anycast IP addresses of the local system.
 func (cfg ListenConfig) Listen(network string, address string) (*Listener, error) {
@@ -208,7 +209,7 @@ func (cfg ListenConfig) Listen(network string, address string) (*Listener, error
 }
 
 // ListenNetwork announces on the local network address using the Network implementation passed.
-// The network is typically [RakNet]. If the host in the address parameter is empty or a literal
+// The network is typically [NetherNet]. If the host in the address parameter is empty or a literal
 // unspecified IP address, ListenNetwork listens on all available unicast and anycast IP addresses of
 // the local system.
 func (cfg ListenConfig) ListenNetwork(network Network, address string) (*Listener, error) {
@@ -276,8 +277,8 @@ func (cfg ListenConfig) ListenNetwork(network Network, address string) (*Listene
 	return listener, nil
 }
 
-// Listen announces on the local network address. The network must be "tcp", "tcp4", "tcp6", "unix",
-// "unixpacket" or "raknet". A Listener is returned which may be used to accept connections.
+// Listen announces on the local network address. The network is typically "nethernet". A Listener is
+// returned which may be used to accept connections.
 // If the host in the address parameter is empty or a literal unspecified IP address, Listen listens on all
 // available unicast and anycast IP addresses of the local system.
 // Listen has the default values for the fields of Listener filled out. To use different values for these
@@ -415,10 +416,10 @@ func (listener *Listener) updatePongData() {
 		port = a.AddrPort().Port()
 	}
 	// The field after the game mode is a separate flag: clients drop pongs of ten or more fields unless it
-	// is exactly 1.
+	// is exactly 1. Semicolons are replaced with spaces so free-text names cannot shift the ';'-delimited fields.
 	listener.listener.PongData([]byte(fmt.Sprintf("MCPE;%v;%v;%v;%v;%v;%v;%v;%v;%v;%v;%v;%v;%v;",
-		s.ServerName, protocol.CurrentProtocol, protocol.CurrentVersion, s.PlayerCount, s.MaxPlayers,
-		listener.listener.ID(), s.ServerSubName, gameTypeName(s.GameType), 1, port, port, 0, 0,
+		strings.ReplaceAll(s.ServerName, ";", " "), protocol.CurrentProtocol, protocol.CurrentVersion, s.PlayerCount, s.MaxPlayers,
+		listener.listener.ID(), strings.ReplaceAll(s.ServerSubName, ";", " "), gameTypeName(s.GameType), 1, port, port, 0, 0,
 	)))
 }
 

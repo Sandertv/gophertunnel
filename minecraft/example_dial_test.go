@@ -13,8 +13,8 @@ func ExampleDial() {
 		TokenSource: auth.TokenSource,
 	}
 	// Dial a new connection to the target server.
-	address := "mco.mineplex.com:19132"
-	conn, err := dialer.Dial("raknet", address)
+	address := "https://play.example.com:19132"
+	conn, err := dialer.Dial("nethernet", address)
 	if err != nil {
 		panic(err)
 	}
