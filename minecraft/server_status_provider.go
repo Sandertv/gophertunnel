@@ -3,6 +3,7 @@ package minecraft
 import (
 	"context"
 	"fmt"
+	"net"
 	"net/url"
 	"strconv"
 	"strings"
@@ -89,8 +90,12 @@ func NewForeignStatusProvider(addr string) (*ForeignStatusProvider, error) {
 	if err != nil {
 		return nil, err
 	}
-	port, err := strconv.ParseUint(u.Port(), 10, 16)
-	if (u.Scheme != "https" && u.Scheme != "http") || u.Hostname() == "" || err != nil || port == 0 || u.Path != "" {
+	host, portStr, err := net.SplitHostPort(u.Host)
+	if err != nil {
+		return nil, fmt.Errorf("address must be an HTTP/HTTPS URL with port: %s", addr)
+	}
+	port, err := strconv.ParseUint(portStr, 10, 16)
+	if (u.Scheme != "https" && u.Scheme != "http") || host == "" || err != nil || port == 0 || u.Path != "" {
 		return nil, fmt.Errorf("address must be an HTTP/HTTPS URL with port: %s", addr)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
