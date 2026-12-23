@@ -140,9 +140,6 @@ const (
 	EntityDataKeyAimAssistPriorityPresetID
 	EntityDataKeyAimAssistPriorityCategoryID
 	EntityDataKeyAimAssistPriorityActorID
-	EntityDataKeyArrowShooterID
-	EntityDataKeyFireworkDirection
-	EntityDataKeyFireworkShooterID
 	EntityDataKeyReserved139
 	EntityDataKeyNameplateRenderDistanceMax
 )
