@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net"
+	"strings"
 
 	"github.com/df-mc/go-nethernet"
 	"github.com/df-mc/go-nethernet/endpoint"
@@ -101,7 +102,9 @@ type pinger interface {
 }
 
 // Listen creates a NetherNet listener using the [NetherNet.Signaling] implementation.
-// If [NetherNet.Signaling] is nil, an HTTP server will be started at the specified address.
+// If [NetherNet.Signaling] is nil, a plain HTTP signaling server is started on TCP at address while
+// WebRTC game traffic is carried over UDP. Configure [NetherNet.ListenConfig] to supply a persistent
+// identity key or custom signaling (such as TLS).
 // Unlike [PingContext] and [DialContext], the address should be formatted as 'ip:port'.
 func (n NetherNet) Listen(address string) (_ NetworkListener, err error) {
 	var closeFunc func() error
@@ -125,17 +128,34 @@ func (n NetherNet) Listen(address string) (_ NetworkListener, err error) {
 		}
 		return nil, err
 	}
-	return netherNetListener{NetworkListener: l, close: closeFunc}, nil
+	return netherNetListener{NetworkListener: l, signaling: n.Signaling, close: closeFunc}, nil
 }
 
 // netherNetListener implements [NetworkListener] with additional handling
 // to close the HTTP server together with the underlying NetworkListener.
 type netherNetListener struct {
 	NetworkListener
+	signaling nethernet.Signaling
 	// close is a function for closing the HTTP server used to listen.
 	// It is only set if the caller did not specify [NetherNet.Signaling]
 	// when calling [NetherNet.Listen].
 	close func() error
+}
+
+// PongData forwards pong data to the underlying listener. If an [endpoint.Handler]
+// rejects a Spectator game mode (unsupported by go-nethernet <= v1.0.28), the game mode
+// field falls back to Survival so the status update is not dropped.
+func (n netherNetListener) PongData(data []byte) {
+	if _, ok := n.signaling.(*endpoint.Handler); ok {
+		if _, err := endpoint.RakNetPongData(data); err != nil {
+			frag := strings.Split(string(data), ";")
+			if len(frag) > 8 && strings.EqualFold(strings.TrimSpace(frag[8]), "spectator") {
+				frag[8] = "Survival"
+				data = []byte(strings.Join(frag, ";"))
+			}
+		}
+	}
+	n.NetworkListener.PongData(data)
 }
 
 // Close closes the underlying NetworkListener along with the HTTP server.

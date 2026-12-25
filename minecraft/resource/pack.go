@@ -24,7 +24,7 @@ type Pack struct {
 	manifest *Manifest
 
 	// downloadURL is the URL that the resource pack can be downloaded from. If the string is empty, then the
-	// resource pack will be downloaded over RakNet rather than HTTP.
+	// resource pack will be downloaded over the Minecraft connection rather than HTTP.
 	downloadURL string
 	// content is a bytes.Reader that contains the full content of the zip file. It is used to send the full
 	// data to a client.
@@ -188,7 +188,7 @@ func (pack *Pack) HasWorldTemplate() bool {
 }
 
 // DownloadURL returns the URL that the resource pack can be downloaded from. If the string is empty, then the
-// resource pack will be downloaded over RakNet rather than HTTP.
+// resource pack will be downloaded over the Minecraft connection rather than HTTP.
 func (pack *Pack) DownloadURL() string {
 	return pack.downloadURL
 }

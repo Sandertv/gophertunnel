@@ -54,11 +54,21 @@ func ExampleClient() {
 	if err != nil {
 		panic(fmt.Sprintf("error joining experience: %s", err))
 	}
+	var network, target string
+	switch address.NetworkProtocol {
+	case gatherings.NetworkProtocolNetherNet:
+		// HTTP-signalled NetherNet endpoints may use https:// or http:// depending on the server.
+		network, target = "nethernet", "https://"+address.String()
+	case gatherings.NetworkProtocolDefault:
+		network, target = "raknet", address.String()
+	default:
+		panic(fmt.Sprintf("unsupported experience network protocol: %s", address.NetworkProtocol))
+	}
 
 	conn, err := minecraft.Dialer{
 		XBLClient:     xbl,
 		PlayFabClient: pf,
-	}.DialTimeout("raknet", address.String(), time.Minute*5)
+	}.DialTimeout(network, target, time.Minute*5)
 	if err != nil {
 		panic(fmt.Sprintf("error connecting to experience: %s", err))
 	}
