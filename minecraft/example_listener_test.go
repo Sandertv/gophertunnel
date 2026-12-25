@@ -14,7 +14,7 @@ func ExampleListen() {
 		StatusProvider: minecraft.NewStatusProvider(name, "Gophertunnel"),
 	}
 
-	// Listen on the address with port 19132.
+	// Listen on port 19132 (TCP for NetherNet HTTP signaling, UDP for WebRTC game traffic).
 	address := ":19132"
 	listener, err := cfg.Listen("nethernet", address)
 	if err != nil {

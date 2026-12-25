@@ -15,9 +15,9 @@ import (
 // The following program implements a proxy that forwards players from one local address to a remote address.
 func main() {
 	config := readConfig()
-	p, err := minecraft.NewForeignStatusProvider(config.Connection.RemoteAddress)
+	p, err := minecraft.NewForeignStatusProviderNetwork(minecraft.NetherNet{}, config.Connection.RemoteAddress)
 	if err != nil {
-		panic(err)
+		log.Fatalf("invalid Connection.RemoteAddress %q in config.toml (expected a NetherNet HTTP/HTTPS URL with port, e.g. https://play.example.com:19132): %v", config.Connection.RemoteAddress, err)
 	}
 	defer p.Close()
 
@@ -140,6 +140,9 @@ func readConfig() config {
 	data, _ = toml.Marshal(c)
 	if err := os.WriteFile("config.toml", data, 0644); err != nil {
 		log.Fatalf("write config: %v", err)
+	}
+	if c.Connection.RemoteAddress == "" {
+		log.Fatalf("set Connection.RemoteAddress in config.toml to a NetherNet HTTP/HTTPS URL with port (for example, https://play.example.com:19132)")
 	}
 	return c
 }
