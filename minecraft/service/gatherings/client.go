@@ -29,6 +29,11 @@ type Environment struct {
 	HTTPClient *http.Client `json:"-"`
 }
 
+// ServiceName implements [Environment] and returns "gatherings".
+func (*Environment) ServiceName() string {
+	return "gatherings"
+}
+
 // DefaultEnvironment is the default [Environment] used when callers do not
 // provide one explicitly. It may become outdated if Mojang changes the service endpoint.
 var DefaultEnvironment = &Environment{

@@ -128,14 +128,27 @@ type Address struct {
 	IPv4Address string `json:"ipV4Address"`
 	// Port is the UDP port of the resolved server.
 	Port uint16 `json:"port"`
+	// NetherNetID is the network ID of the resolved server.
+	// It is only present if [Address.NetworkProtocol] is [NetworkProtocolNetherNetJSONRPC].
+	NetherNetID string `json:"netherNetId"`
 	// DestinationInfo contains additional identifiers for the resolved
 	// destination.
 	DestinationInfo DestinationInfo `json:"destinationInfo"`
 }
 
-// String returns a combination of [Address.IPv4Address] and [Address.Port].
+// String returns a string representation of the address that can be used for
+// connecting to the resolved server. It is usually a combination of [Address.IPv4Address]
+// and [Address.Port] for third-party servers.
 func (a Address) String() string {
-	return net.JoinHostPort(a.IPv4Address, strconv.Itoa(int(a.Port)))
+	switch a.NetworkProtocol {
+	case NetworkProtocolNetherNetJSONRPC:
+		if a.IPv4Address != "" {
+			return a.IPv4Address
+		}
+		return a.NetherNetID
+	default:
+		return net.JoinHostPort(a.IPv4Address, strconv.Itoa(int(a.Port)))
+	}
 }
 
 const (
