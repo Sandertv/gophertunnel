@@ -5,8 +5,15 @@ import (
 )
 
 const (
-	CameraAunAssistPresetOperationSet = iota
-	CameraAunAssistPresetOperationAddToExisting
+	CameraAimAssistPresetOperationSet = iota
+	CameraAimAssistPresetOperationAddToExisting
+)
+
+const (
+	// Deprecated: Use CameraAimAssistPresetOperationSet instead.
+	CameraAunAssistPresetOperationSet = CameraAimAssistPresetOperationSet
+	// Deprecated: Use CameraAimAssistPresetOperationAddToExisting instead.
+	CameraAunAssistPresetOperationAddToExisting = CameraAimAssistPresetOperationAddToExisting
 )
 
 // CameraAimAssistPresets is sent by the server to the client to provide a list of categories and presets
