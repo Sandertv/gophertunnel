@@ -74,7 +74,7 @@ func (cache *XBLTokenCache) Device() xasd.TokenSource {
 // The [oauth2.TokenSource] is used to create a SISU session on the cache when needed.
 // Callers can set their own session to the context by using [ReuseTokenCache].
 func ContextSession(ctx context.Context, src oauth2.TokenSource) *sisu.Session {
-	if cache, ok := ctx.Value(tokenCacheContextKey).(*XBLTokenCache); ok {
+	if cache, ok := ctx.Value(tokenCacheContextKey).(*XBLTokenCache); ok && cache != nil {
 		cache.sessionMu.Lock()
 		defer cache.sessionMu.Unlock()
 		if cache.session == nil {
@@ -270,7 +270,7 @@ var (
 // If an [XBLTokenCache] is present in ctx (via [WithXBLTokenCache]), its Config is used instead.
 func RequestXBLToken(ctx context.Context, liveToken *oauth2.Token, relyingParty string) (*XBLToken, error) {
 	var conf Config
-	if cache, ok := ctx.Value(tokenCacheContextKey).(*XBLTokenCache); ok {
+	if cache, ok := ctx.Value(tokenCacheContextKey).(*XBLTokenCache); ok && cache != nil {
 		conf = cache.conf
 	} else {
 		conf = AndroidConfig
@@ -282,7 +282,7 @@ func RequestXBLToken(ctx context.Context, liveToken *oauth2.Token, relyingParty 
 // If an [XBLTokenCache] is present in ctx (via [WithXBLTokenCache]), it reuses or newly creates a SISU session inside the cache.
 func (conf Config) RequestXBLToken(ctx context.Context, liveToken *oauth2.Token, relyingParty string) (*XBLToken, error) {
 	var s *sisu.Session
-	if cache, ok := ctx.Value(tokenCacheContextKey).(*XBLTokenCache); ok {
+	if cache, ok := ctx.Value(tokenCacheContextKey).(*XBLTokenCache); ok && cache != nil {
 		if cache.conf != conf {
 			return nil, errors.New("auth: Config.RequestXBLToken: config mismatch")
 		}

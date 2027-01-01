@@ -18,6 +18,7 @@ import (
 // Client is an instance of the realms api with a token.
 type Client struct {
 	tokenSrc   oauth2.TokenSource
+	xblTokenMu sync.Mutex
 	xblToken   *auth.XBLToken
 	httpClient *http.Client
 
@@ -283,6 +284,8 @@ func (r *Client) OptInToStoryTimeline(ctx context.Context, realmID int) error {
 
 // xboxToken returns the xbox token used for the api.
 func (r *Client) xboxToken(ctx context.Context) (*auth.XBLToken, error) {
+	r.xblTokenMu.Lock()
+	defer r.xblTokenMu.Unlock()
 	if r.xblToken != nil && r.xblToken.Valid() {
 		return r.xblToken, nil
 	}
@@ -295,8 +298,12 @@ func (r *Client) xboxToken(ctx context.Context) (*auth.XBLToken, error) {
 		return nil, err
 	}
 
-	r.xblToken, err = auth.RequestXBLToken(ctx, t, realmsRelyingParty)
-	return r.xblToken, err
+	tok, err := auth.RequestXBLToken(ctx, t, realmsRelyingParty)
+	if err != nil {
+		return nil, err
+	}
+	r.xblToken = tok
+	return tok, nil
 }
 
 // request sends a GET request to the Realms API.
